@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Surprise for Varsha ✨</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="landing-body">
+  <div class="floating-hearts"></div>
+  <div class="landing-card">
+    <p class="date-badge">01 • 01 • 2027</p>
+    <h1>Hey Varsha! 🎉</h1>
+    <p class="subtitle">Something special is waiting for you on your birthday.</p>
+
+    <a href="countdown.html" id="landing-btn" class="start-btn">⏳ Open Your Birthday Surprise</a>
+  </div>
+
+  <script>
+    const targetDate = new Date("January 1, 2027 00:00:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+      const landingBtn = document.getElementById("landing-btn");
+if (landingBtn) {
+  landingBtn.href = "main.html";
+  landingBtn.textContent = "Open Your Birthday Surprise 🎁";
+}
+
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById("days").textContent = String(d).padStart(2, "0");
+      document.getElementById("hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(s).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Varsha! 🎂</title>
+  <script>
+  const unlockDate = new Date("January 1, 2027 00:00:00").getTime();
+  if (Date.now() < unlockDate) {
+    window.location.replace("countdown.html");
+  }
+</script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="main-body">
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="hero">
+    <h1>Happy Birthday, Varsha! 🎂✨</h1>
+    <p class="hero-date">Celebrating you on 01-01-2027</p>
+  </header>
+  <section class="cake-stage" aria-label="Birthday animation">
+  <div class="balloons-layer" id="balloons-layer" aria-hidden="true"></div>
+
+  <div class="cake">
+    <div class="candles">
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle tall"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+    </div>
+    <div class="icing"></div>
+    <div class="cake-layer top"></div>
+    <div class="cake-layer bottom"></div>
+    <div class="plate"></div>
+  </div>
+
+  <p class="cake-message">Happieee bdy broooi, Varsha! ✨</p>
+</section>
+
+  <main class="slideshow-section">
+    <div class="slideshow-container">
+      <!-- Photo 1 -->
+      <div class="slide fade">
+        <img src="photo1.jpeg" alt="Varsha memory 1" />
+        <p class="caption">Wishing you endless smiles and peaceful journeys! ✨</p>
+      </div>
+
+      <!-- Photo 2 -->
+      <div class="slide fade">
+        <img src="photo3.jpeg" alt="Varsha memory 2" />
+        <p class="caption">Every moment with you is a favorite memory 💖</p>
+      </div>
+
+      <div class="slide fade">
+        <img src="photo9.jpg" alt="Varsha memory 2" />
+        <p class="caption">Here’s to another year of friendship, laughter, and unforgettable moments.💖</p>
+      </div>
+
+      <!-- Video 1 -->
+      <div class="slide fade">
+        <video src="video_1.mp4" controls playsinline></video>
+        <p class="caption">Memories in motion🎬</p>
+      </div>
+
+      <!-- Video 2 -->
+      <div class="slide fade">
+        <video src="video_2.mp4" controls playsinline></video>
+        <p class="caption">Here's to more laughter & fun🎉</p>
+      </div>
+
+      <!-- Video 3 -->
+      <div class="slide fade">
+        <video src="video_3.mp4" controls playsinline></video>
+        <p class="caption">Unforgettable times🌟</p>
+      </div>
+
+      <!-- Video 4 -->
+      <div class="slide fade">
+        <video src="video_5.mp4" controls playsinline></video>
+        <p class="caption">Unforgettable places✨</p>
+      </div>
+
+      <div class="slide fade">
+        <video src="video_4.mp4" controls playsinline></video>
+        <p class="caption">Happy Birthday once again, Varsha!🥳</p>
+      </div>
+
+      <button class="prev" onclick="changeSlide(-1)" aria-label="Previous">❮</button>
+      <button class="next" onclick="changeSlide(1)" aria-label="Next">❯</button>
+    </div>
+
+    <div class="dots-container" id="dots"></div>
+
+    <div class="controls-bar">
+      <button id="musicBtn" class="control-btn" type="button">🎵 Play Chime</button>
+      <button id="burstBtn" class="control-btn" type="button">🎉 Burst Confetti</button>
+      <button id="toggleAuto" class="control-btn">⏸ Pause Slideshow</button>
+      <a href="index.html" class="control-btn back-btn">← Back</a>
+    </div>
+
+    <section class="wish-card">
+      <h2>A Birthday Note for You</h2>
+      <p>
+        May 2027 bring you good health, boundless happiness, exciting adventures,
+        and everything your heart wishes for. Keep shining just the way you do!
+        Happy Birthday, Varsha! 💐
+      </p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
