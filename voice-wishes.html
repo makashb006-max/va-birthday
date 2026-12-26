@@ -4,166 +4,531 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Voice Wishes for Varsha 🎙️</title>
-  <script src="time.js"></script>
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <style>
+    :root {
+      color-scheme: dark;
+    }
+
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(255, 94, 153, 0.35), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.35), transparent 45%),
+        linear-gradient(135deg, #160c24 0%, #2d1447 50%, #7d255e 100%);
       min-height: 100vh;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: linear-gradient(135deg, #1b1026 0%, #3a1c54 50%, #ff5e99 100%);
-      color: #fff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px 16px;
+      overflow-x: hidden;
     }
 
-    body.locked {
-      visibility: hidden;
+    /* Subtle floating hearts & sparkles background layer */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
     }
 
-    .container {
-      width: 100%;
-      max-width: 720px;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 24px;
-      padding: 32px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    .particle {
+      position: absolute;
+      bottom: -10vh;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 160, 205, 0.55));
+      user-select: none;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 28px;
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.65;
+      }
+      85% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(24px) scale(1.15) rotate(18deg);
+        opacity: 0;
+      }
     }
 
-    header h1 {
-      font-size: clamp(1.7rem, 4vw, 2.3rem);
-      margin-bottom: 8px;
+    /* Glowing header text */
+    .glow-title {
+      text-shadow: 0 0 24px rgba(255, 120, 180, 0.55), 0 0 48px rgba(192, 132, 252, 0.3);
     }
 
-    header p {
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 1rem;
-    }
-
-    .wishes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-bottom: 28px;
+    /* Glassmorphic container and cards */
+    .glass-shell {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 24px 60px rgba(8, 3, 18, 0.55);
     }
 
     .wish-card {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 16px 18px;
+      background: rgba(15, 7, 28, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .wish-card h2 {
-      font-size: 1.08rem;
-      margin-bottom: 4px;
-      color: #ffd1e1;
-    }
-
-    .wish-card p {
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 10px;
-    }
-
-    .wish-card audio {
-      width: 100%;
-      height: 40px;
-      outline: none;
-    }
-
-    .nav-actions {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .next-btn {
-      display: inline-block;
-      background: linear-gradient(90deg, #ff5e99, #ff9966);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      padding: 14px 28px;
-      border-radius: 999px;
-      font-size: 1.05rem;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-
-    .next-btn:hover {
+    .wish-card:hover {
+      border-color: rgba(255, 165, 206, 0.45);
       transform: translateY(-2px);
-      opacity: 0.95;
+    }
+
+    .wish-card.is-playing {
+      border-color: rgba(255, 118, 174, 0.78);
+      box-shadow: 0 10px 30px rgba(255, 94, 153, 0.22);
+    }
+
+    /* Equalizer / waveform bars */
+    .eq-bar {
+      width: 4px;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #ffd1e6, #ff5e99);
+      transition: height 0.2s ease, opacity 0.2s ease;
+      opacity: 0.45;
+    }
+
+    .wish-card.is-playing .eq-bar {
+      opacity: 1;
+      animation: bounceBar 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes bounceBar {
+      0% {
+        height: 6px;
+      }
+      100% {
+        height: 26px;
+      }
+    }
+
+    /* Primary gradient button */
+    .btn-gradient {
+      background: linear-gradient(90deg, #ff5e99 0%, #ff8a5c 100%);
+      box-shadow: 0 10px 28px rgba(255, 94, 153, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px rgba(255, 94, 153, 0.5);
+    }
+
+    /* Custom progress slider */
+    .progress-track {
+      position: relative;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #ff5e99, #ffb37a);
+      transition: width 0.08s linear;
     }
   </style>
 </head>
-<body class="locked">
-  <main class="container">
-    <header>
-      <h1>🎙️ Voice Wishes for You, Varsha</h1>
-      <p>Tap play to hear birthday wishes from me and our friends.</p>
+<body class="text-white antialiased flex items-center justify-center p-4 sm:p-6 md:p-10">
+  <!-- Floating background hearts and sparkles -->
+  <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
+
+  <!-- Main glassmorphic card container -->
+  <main class="glass-shell relative z-10 w-full max-w-2xl rounded-3xl p-6 sm:p-8 md:p-10">
+    <!-- Top page indicator badge -->
+    <div class="flex justify-center mb-4">
+      <span
+        class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1 text-xs font-medium tracking-wider uppercase text-pink-100"
+      >
+        Page 3 of 4 • 01 • 01 • 2027
+      </span>
+    </div>
+
+    <!-- Glowing Header -->
+    <header class="text-center mb-8">
+      <h1 class="glow-title text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2">
+        🎙️ Voice Wishes for You, Varsha
+      </h1>
+      <p class="text-sm sm:text-base text-pink-100/85 max-w-md mx-auto">
+        Tap play on any card to hear birthday wishes from me and our friends.
+        Only one wish plays at a time.
+      </p>
     </header>
 
-    <section class="wishes-list">
-      <!-- Replace the src filename, name, and note for each person -->
-      <div class="wish-card">
-        <h2>From Akash</h2>
-        <p>First wish, straight from the heart 💖</p>
-        <audio controls preload="metadata" src="voice_akash.mp3"></audio>
-      </div>
-
-      <div class="wish-card">
-        <h2>From Friend 1</h2>
-        <p>A special birthday message for you 🎉</p>
-        <audio controls preload="metadata" src="voice_friend1.mp3"></audio>
-      </div>
-
-      <div class="wish-card">
-        <h2>From Friend 2</h2>
-        <p>Cheers to another amazing year! ✨</p>
-        <audio controls preload="metadata" src="voice_friend2.mp3"></audio>
-      </div>
-
-      <!-- Copy and paste a .wish-card block above to add more friends -->
+    <!-- Voice wish cards list -->
+    <section class="flex flex-col gap-4 mb-8" id="wishesContainer" aria-label="Voice wishes list">
+      <!-- Cards are rendered dynamically via JavaScript for clean state management -->
     </section>
 
-    <div class="nav-actions">
-      <a href="main.html" class="next-btn">Continue to Birthday Surprise →</a>
-    </div>
+    <!-- Navigation buttons -->
+    <footer class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+      <a
+        href="intro-video.html"
+        id="backBtn"
+        class="w-full sm:w-auto text-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 py-3.5 text-sm sm:text-base font-medium text-white transition"
+      >
+        ← Back to Video
+      </a>
+      <a
+        href="main.html"
+        id="continueBtn"
+        class="btn-gradient w-full sm:w-auto text-center rounded-full px-7 py-3.5 text-sm sm:text-base font-semibold text-white"
+      >
+        Continue to Birthday Surprise →
+      </a>
+    </footer>
   </main>
 
+  <!-- Subtle non-blocking toast message for navigation preview -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-full bg-black/80 border border-white/20 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm text-pink-100 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"
+  ></div>
+
   <script>
-    (async () => {
-      const realNow = await syncRealTime();
-      if (realNow < TARGET_DATE_MS) {
-        window.location.replace("countdown.html");
+    /**
+     * Configuration for each voice wish card.
+     * In production with real .mp3 files, you can replace the synth player
+     * with an HTML5 <audio> element pointing to voice_akash.mp3, etc.
+     */
+    const VOICE_WISHES = [
+      {
+        id: "akash",
+        sender: "From Akash",
+        subtitle: "First wish, straight from the heart 💖",
+        durationSec: 12,
+        // Gentle warm melody frequencies (Hz)
+        melody: [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392.0],
+        wave: "sine",
+      },
+      {
+        id: "friend1",
+        sender: "From Friend 1",
+        subtitle: "A special birthday message for you 🎉",
+        durationSec: 10,
+        // Upbeat bright chime sequence
+        melody: [440.0, 554.37, 659.25, 880.0, 659.25, 554.37, 440.0],
+        wave: "triangle",
+      },
+      {
+        id: "friend2",
+        sender: "From Friend 2",
+        subtitle: "Cheers to another amazing year! ✨",
+        durationSec: 11,
+        // Soft dreamy arpeggio
+        melody: [392.0, 493.88, 587.33, 739.99, 587.33, 493.88, 392.0],
+        wave: "sine",
+      },
+    ];
+
+    // State management for playback & Web Audio API
+    let audioCtx = null;
+    let activeWishId = null;
+    let tickInterval = null;
+    let noteInterval = null;
+
+    const progressMap = {};
+    VOICE_WISHES.forEach((w) => {
+      progressMap[w.id] = 0; // seconds elapsed
+    });
+
+    /** Format seconds as M:SS */
+    function formatTime(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    /** Show a brief toast notification (never uses alert()) */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    /** Lazily create/resume Web Audio context on user gesture */
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    /** Play a soft synth chime note for the preview audio */
+    function playNote(freq, waveType = "sine") {
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.7);
+      } catch (err) {
+        // Silently ignore if browser blocks audio playback
+        console.warn("Audio preview error:", err);
+      }
+    }
+
+    /** Update visual UI of a single wish card */
+    function syncCardUI(wishId) {
+      const wish = VOICE_WISHES.find((w) => w.id === wishId);
+      if (!wish) return;
+
+      const card = document.getElementById(`card-${wishId}`);
+      const btn = document.getElementById(`btn-${wishId}`);
+      const fill = document.getElementById(`fill-${wishId}`);
+      const currentEl = document.getElementById(`time-${wishId}`);
+      const isPlaying = activeWishId === wishId;
+
+      if (card) card.classList.toggle("is-playing", isPlaying);
+
+      if (btn) {
+        btn.setAttribute("aria-label", isPlaying ? `Pause ${wish.sender}` : `Play ${wish.sender}`);
+        btn.innerHTML = isPlaying
+          ? `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>`
+          : `<svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+      }
+
+      const elapsed = progressMap[wishId] || 0;
+      const pct = Math.min(100, (elapsed / wish.durationSec) * 100);
+      if (fill) fill.style.width = `${pct}%`;
+      if (currentEl) currentEl.textContent = formatTime(elapsed);
+    }
+
+    /** Stop currently playing wish (used for auto-pause & completion) */
+    function pauseCurrentWish() {
+      if (tickInterval) {
+        clearInterval(tickInterval);
+        tickInterval = null;
+      }
+      if (noteInterval) {
+        clearInterval(noteInterval);
+        noteInterval = null;
+      }
+      const prevId = activeWishId;
+      activeWishId = null;
+      if (prevId) syncCardUI(prevId);
+    }
+
+    /** Start or pause a specific wish card */
+    function toggleWish(wishId) {
+      const wish = VOICE_WISHES.find((w) => w.id === wishId);
+      if (!wish) return;
+
+      // If clicking the already-playing card, pause it
+      if (activeWishId === wishId) {
+        pauseCurrentWish();
         return;
       }
-      document.body.classList.remove("locked");
-    })();
 
-    // Auto-pause other voice notes when a new one starts playing
-    const players = document.querySelectorAll("audio");
-    players.forEach((player) => {
-      player.addEventListener("play", () => {
-        players.forEach((other) => {
-          if (other !== player) other.pause();
-        });
+      // Auto-pause any other currently playing wish
+      if (activeWishId && activeWishId !== wishId) {
+        pauseCurrentWish();
+      }
+
+      // Reset to start if previous playback finished
+      if (progressMap[wishId] >= wish.durationSec) {
+        progressMap[wishId] = 0;
+      }
+
+      activeWishId = wishId;
+      syncCardUI(wishId);
+
+      // Start playing synth melody notes
+      let noteIndex = Math.floor(progressMap[wishId]) % wish.melody.length;
+      playNote(wish.melody[noteIndex], wish.wave);
+      noteIndex = (noteIndex + 1) % wish.melody.length;
+
+      noteInterval = setInterval(() => {
+        if (activeWishId !== wishId) return;
+        playNote(wish.melody[noteIndex], wish.wave);
+        noteIndex = (noteIndex + 1) % wish.melody.length;
+      }, 700);
+
+      // Advance progress timer smoothly every 100ms
+      tickInterval = setInterval(() => {
+        if (activeWishId !== wishId) return;
+        progressMap[wishId] += 0.1;
+
+        if (progressMap[wishId] >= wish.durationSec) {
+          progressMap[wishId] = wish.durationSec;
+          syncCardUI(wishId);
+          pauseCurrentWish();
+          showToast(`Finished playing wish ${wish.sender} ✨`);
+          return;
+        }
+        syncCardUI(wishId);
+      }, 100);
+    }
+
+    /** Allow seeking along the progress bar */
+    function seekWish(wishId, event) {
+      const wish = VOICE_WISHES.find((w) => w.id === wishId);
+      const track = document.getElementById(`track-${wishId}`);
+      if (!wish || !track) return;
+
+      const rect = track.getBoundingClientRect();
+      const clickX = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
+      const ratio = rect.width > 0 ? clickX / rect.width : 0;
+      progressMap[wishId] = ratio * wish.durationSec;
+      syncCardUI(wishId);
+    }
+
+    /** Render all voice wish cards */
+    function renderWishes() {
+      const container = document.getElementById("wishesContainer");
+      container.innerHTML = VOICE_WISHES.map((wish) => {
+        const bars = Array.from({ length: 12 })
+          .map((_, idx) => {
+            const delay = (idx * 0.09).toFixed(2);
+            const dur = (0.55 + (idx % 4) * 0.16).toFixed(2);
+            return `<span class="eq-bar" style="animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+          })
+          .join("");
+
+        return `
+          <article id="card-${wish.id}" class="wish-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-semibold text-pink-100 leading-snug">
+                  ${wish.sender}
+                </h2>
+                <p class="text-xs sm:text-sm text-pink-100/75 mt-0.5">
+                  ${wish.subtitle}
+                </p>
+              </div>
+              <!-- Animated Equalizer Bars -->
+              <div class="flex items-end gap-1 h-7 shrink-0" aria-hidden="true">
+                ${bars}
+              </div>
+            </div>
+
+            <!-- Interactive Audio Controls -->
+            <div class="flex items-center gap-3 sm:gap-4">
+              <button
+                id="btn-${wish.id}"
+                type="button"
+                aria-label="Play ${wish.sender}"
+                class="btn-gradient w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0 focus:outline-none focus:ring-2 focus:ring-pink-300"
+              >
+                <svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </button>
+
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div
+                  id="track-${wish.id}"
+                  class="progress-track"
+                  role="progressbar"
+                  aria-label="${wish.sender} playback progress"
+                >
+                  <div id="fill-${wish.id}" class="progress-fill"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-medium text-pink-100/70 tabular-nums">
+                  <span id="time-${wish.id}">0:00</span>
+                  <span>${formatTime(wish.durationSec)}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Attach listeners for play/pause and seek
+      VOICE_WISHES.forEach((wish) => {
+        const btn = document.getElementById(`btn-${wish.id}`);
+        const track = document.getElementById(`track-${wish.id}`);
+        if (btn) btn.addEventListener("click", () => toggleWish(wish.id));
+        if (track) track.addEventListener("click", (e) => seekWish(wish.id, e));
       });
+    }
+
+    /** Spawn subtle floating hearts and sparkles in the background */
+    function initFloatingBackground() {
+      const bg = document.getElementById("floatingBg");
+      const symbols = ["💖", "✨", "💗", "🌟", "💜", "💕"];
+      const count = 18;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "particle";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.fontSize = `${14 + Math.random() * 16}px`;
+        el.style.animationDuration = `${11 + Math.random() * 12}s`;
+        el.style.animationDelay = `${Math.random() * 10}s`;
+        bg.appendChild(el);
+      }
+    }
+
+    // Friendly preview handlers for nav buttons (prevent dead links in standalone preview)
+    document.getElementById("backBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      pauseCurrentWish();
+      showToast("Preview: Navigates to Page 2 (intro-video.html)");
     });
+
+    document.getElementById("continueBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      pauseCurrentWish();
+      showToast("Preview: Navigates to Page 4 (main.html) 🎂");
+    });
+
+    // Initialize page
+    initFloatingBackground();
+    renderWishes();
   </script>
 </body>
 </html>
