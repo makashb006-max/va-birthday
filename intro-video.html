@@ -84,7 +84,7 @@
 </head>
 <body>
   <!-- Change "video_1.mp4" to whichever video you want on Page 2 -->
-  <video id="introVideo" src="video_1.mp4" autoplay playsinline></video>
+  <video id="introVideo" src="video011.mp4" autoplay playsinline></video>
 
   <div class="tap-overlay" id="tapOverlay">
     <button id="tapPlayBtn" type="button">▶ Tap to Play Video</button>
@@ -92,7 +92,6 @@
 
   <div class="overlay-controls">
     <button id="muteBtn" class="vid-btn" type="button">🔊 Sound On</button>
-    <a href="voice-wishes.html" class="vid-btn">Skip →</a>
     <a href="main.html" class="vid-btn">Skip →</a>
   </div>
 
@@ -101,10 +100,6 @@
     const muteBtn = document.getElementById("muteBtn");
     const tapOverlay = document.getElementById("tapOverlay");
     const tapPlayBtn = document.getElementById("tapPlayBtn");
-
-    video.addEventListener("ended", () => {
-  window.location.href = "voice-wishes.html";
-});
 
     // Go to Page 3 (main.html) automatically when video finishes
     video.addEventListener("ended", () => {
