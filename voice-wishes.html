@@ -514,17 +514,14 @@
     }
 
     // Friendly preview handlers for nav buttons (prevent dead links in standalone preview)
-    document.getElementById("backBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      pauseCurrentWish();
-      showToast("Preview: Navigates to Page 2 (intro-video.html)");
-    });
+  document.getElementById("backBtn").addEventListener("click", () => {
+  pauseCurrentWish();
+});
 
-    document.getElementById("continueBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      pauseCurrentWish();
-      showToast("Preview: Navigates to Page 4 (main.html) 🎂");
-    });
+document.getElementById("continueBtn").addEventListener("click", () => {
+  pauseCurrentWish();
+});
+
 
     // Initialize page
     initFloatingBackground();
