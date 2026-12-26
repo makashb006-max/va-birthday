@@ -102,6 +102,10 @@
     const tapOverlay = document.getElementById("tapOverlay");
     const tapPlayBtn = document.getElementById("tapPlayBtn");
 
+    video.addEventListener("ended", () => {
+  window.location.href = "voice-wishes.html";
+});
+
     // Go to Page 3 (main.html) automatically when video finishes
     video.addEventListener("ended", () => {
       window.location.href = "main.html";
