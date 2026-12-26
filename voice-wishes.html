@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Wishes for Varsha 🎙️</title>
+  <script src="time.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(135deg, #1b1026 0%, #3a1c54 50%, #ff5e99 100%);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    body.locked {
+      visibility: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1rem;
+    }
+
+    .wishes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .wish-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .wish-card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+      color: #ffd1e1;
+    }
+
+    .wish-card p {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 10px;
+    }
+
+    .wish-card audio {
+      width: 100%;
+      height: 40px;
+      outline: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .next-btn {
+      display: inline-block;
+      background: linear-gradient(90deg, #ff5e99, #ff9966);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+  </style>
+</head>
+<body class="locked">
+  <main class="container">
+    <header>
+      <h1>🎙️ Voice Wishes for You, Varsha</h1>
+      <p>Tap play to hear birthday wishes from me and our friends.</p>
+    </header>
+
+    <section class="wishes-list">
+      <!-- Replace the src filename, name, and note for each person -->
+      <div class="wish-card">
+        <h2>From Akash</h2>
+        <p>First wish, straight from the heart 💖</p>
+        <audio controls preload="metadata" src="voice_akash.mp3"></audio>
+      </div>
+
+      <div class="wish-card">
+        <h2>From Friend 1</h2>
+        <p>A special birthday message for you 🎉</p>
+        <audio controls preload="metadata" src="voice_friend1.mp3"></audio>
+      </div>
+
+      <div class="wish-card">
+        <h2>From Friend 2</h2>
+        <p>Cheers to another amazing year! ✨</p>
+        <audio controls preload="metadata" src="voice_friend2.mp3"></audio>
+      </div>
+
+      <!-- Copy and paste a .wish-card block above to add more friends -->
+    </section>
+
+    <div class="nav-actions">
+      <a href="main.html" class="next-btn">Continue to Birthday Surprise →</a>
+    </div>
+  </main>
+
+  <script>
+    (async () => {
+      const realNow = await syncRealTime();
+      if (realNow < TARGET_DATE_MS) {
+        window.location.replace("countdown.html");
+        return;
+      }
+      document.body.classList.remove("locked");
+    })();
+
+    // Auto-pause other voice notes when a new one starts playing
+    const players = document.querySelectorAll("audio");
+    players.forEach((player) => {
+      player.addEventListener("play", () => {
+        players.forEach((other) => {
+          if (other !== player) other.pause();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
