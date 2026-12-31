@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Wishes for Varsha 🎙️</title>
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Gatekeeper time sync (root of va-birthday repo) -->
+  <script src="time.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(255, 94, 153, 0.35), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.35), transparent 45%),
+        linear-gradient(135deg, #160c24 0%, #2d1447 50%, #7d255e 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.locked {
+      visibility: hidden;
+    }
+
+    /* Subtle floating hearts & sparkles background layer */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -10vh;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 160, 205, 0.55));
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.65;
+      }
+      85% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(24px) scale(1.15) rotate(18deg);
+        opacity: 0;
+      }
+    }
+
+    /* Glowing header text */
+    .glow-title {
+      text-shadow: 0 0 24px rgba(255, 120, 180, 0.55), 0 0 48px rgba(192, 132, 252, 0.3);
+    }
+
+    /* Glassmorphic container and cards */
+    .glass-shell {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 24px 60px rgba(8, 3, 18, 0.55);
+    }
+
+    .wish-card {
+      background: rgba(15, 7, 28, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .wish-card:hover {
+      border-color: rgba(255, 165, 206, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .wish-card.is-playing {
+      border-color: rgba(255, 118, 174, 0.78);
+      box-shadow: 0 10px 30px rgba(255, 94, 153, 0.22);
+    }
+
+    /* Equalizer / waveform bars */
+    .eq-bar {
+      width: 4px;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #ffd1e6, #ff5e99);
+      transition: height 0.2s ease, opacity 0.2s ease;
+      opacity: 0.45;
+    }
+
+    .wish-card.is-playing .eq-bar {
+      opacity: 1;
+      animation: bounceBar 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes bounceBar {
+      0% {
+        height: 6px;
+      }
+      100% {
+        height: 26px;
+      }
+    }
+
+    /* Primary gradient button */
+    .btn-gradient {
+      background: linear-gradient(90deg, #ff5e99 0%, #ff8a5c 100%);
+      box-shadow: 0 10px 28px rgba(255, 94, 153, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px rgba(255, 94, 153, 0.5);
+    }
+
+    /* Custom progress slider */
+    .progress-track {
+      position: relative;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #ff5e99, #ffb37a);
+      transition: width 0.08s linear;
+    }
+  </style>
+</head>
+<body class="locked text-white antialiased flex items-center justify-center p-4 sm:p-6 md:p-10">
+  <!-- Floating background hearts and sparkles -->
+  <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
+
+  <!-- Main glassmorphic card container -->
+  <main class="glass-shell relative z-10 w-full max-w-2xl rounded-3xl p-6 sm:p-8 md:p-10">
+    <!-- Glowing Header -->
+    <header class="text-center mb-8">
+      <h1 class="glow-title text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2">
+        🎙️ Voice Wishes for You, Varsha
+      </h1>
+      <p class="text-sm sm:text-base text-pink-100/85 max-w-md mx-auto">
+        Tap play on any card to hear birthday wishes from me and our friends.
+        Only one wish plays at a time.
+      </p>
+    </header>
+
+    <!-- Voice wish cards list -->
+    <section class="flex flex-col gap-4 mb-8" id="wishesContainer" aria-label="Voice wishes list">
+      <!-- Cards are rendered dynamically via JavaScript -->
+    </section>
+
+    <!-- Navigation buttons -->
+    <footer class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+      <a
+        href="intro-video.html"
+        id="backBtn"
+        class="w-full sm:w-auto text-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 py-3.5 text-sm sm:text-base font-medium text-white transition"
+      >
+        ← Back to Video
+      </a>
+      <a
+        href="main.html"
+        id="continueBtn"
+        class="btn-gradient w-full sm:w-auto text-center rounded-full px-7 py-3.5 text-sm sm:text-base font-semibold text-white"
+      >
+        Continue to Birthday Surprise →
+      </a>
+    </footer>
+  </main>
+
+  <!-- Subtle non-blocking toast message -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-full bg-black/80 border border-white/20 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm text-pink-100 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"
+  ></div>
+
+  <script>
+    /**
+     * Update audioSrc values to match the exact filenames uploaded to the
+     * root of makashb006-max/va-birthday (case-sensitive on GitHub Pages).
+     */
+    const VOICE_WISHES = [
+      {
+        id: "akash",
+        sender: "From anonymous friend",
+        subtitle: "First wish, straight from the heart 💖",
+        audioSrc: "",
+        durationSec: null,
+      },
+      {
+        id: "friend1",
+        sender: "From anonymous friend",
+        subtitle: "A special birthday message for you 🎉",
+        audioSrc: "pranith.ogg",
+        durationSec: null,
+      },
+      {
+        id: "friend2",
+        sender: "From anonymous friend",
+        subtitle: "Cheers to another amazing year! ✨",
+        audioSrc: "",
+        durationSec: null,
+      },
+      {
+        id: "friend3",
+        sender: "From anonymous friend",
+        subtitle: "This one be a unique one, just for you! 🌟",
+        audioSrc: "NISHMA.ogg",
+        durationSec: null,
+      },
+    ];
+
+    const audioMap = {};
+    const progressMap = {};
+    let activeWishId = null;
+
+    VOICE_WISHES.forEach((w) => {
+      progressMap[w.id] = 0;
+    });
+
+    function formatTime(totalSeconds) {
+      if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return "--:--";
+      const sec = Math.floor(totalSeconds);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 3200);
+    }
+
+    function describeMediaError(audio) {
+      const err = audio && audio.error;
+      if (!err) return "unknown audio error";
+      const map = {
+        1: "aborted",
+        2: "network/404 error",
+        3: "corrupt/decode error",
+        4: "unsupported format or missing source",
+      };
+      const label = map[err.code] || `code ${err.code}`;
+      return err.message ? `${label}: ${err.message}` : label;
+    }
+
+    function getAudioElement(wish) {
+      if (!wish.audioSrc) {
+        showToast(`No audio file added yet for ${wish.sender}.`);
+        return null;
+      }
+
+      if (audioMap[wish.id]) return audioMap[wish.id];
+
+      const audio = new Audio(encodeURI(wish.audioSrc));
+      audio.preload = "metadata";
+
+      audio.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          wish.durationSec = audio.duration;
+          const totalEl = document.getElementById(`total-${wish.id}`);
+          if (totalEl) totalEl.textContent = formatTime(wish.durationSec);
+          syncCardUI(wish.id);
+        }
+      });
+
+      audio.addEventListener("timeupdate", () => {
+        progressMap[wish.id] = audio.currentTime || 0;
+        syncCardUI(wish.id);
+      });
+
+      audio.addEventListener("ended", () => {
+        progressMap[wish.id] = wish.durationSec || 0;
+        syncCardUI(wish.id);
+        pauseCurrentWish();
+        showToast(`Finished playing wish from ${wish.sender} ✨`);
+      });
+
+      audio.addEventListener("error", () => {
+        const reason = describeMediaError(audio);
+        console.error("Audio error:", wish.audioSrc, reason, audio.error);
+        if (activeWishId === wish.id) {
+          pauseCurrentWish();
+        }
+        showToast(`${wish.audioSrc}: ${reason}`);
+      });
+
+      audioMap[wish.id] = audio;
+      return audio;
+    }
+
+    function syncCardUI(wishId) {
+      const wish = VOICE_WISHES.find((w) => w.id === wishId);
+      if (!wish) return;
+
+      const card = document.getElementById(`card-${wishId}`);
+      const btn = document.getElementById(`btn-${wishId}`);
+      const fill = document.getElementById(`fill-${wishId}`);
+      const currentEl = document.getElementById(`time-${wishId}`);
+      const totalEl = document.getElementById(`total-${wishId}`);
+      const isPlaying = activeWishId === wishId;
+
+      if (card) card.classList.toggle("is-playing", isPlaying);
+
+      if (btn) {
+        btn.setAttribute("aria-label", isPlaying ? `Pause ${wish.sender}` : `Play ${wish.sender}`);
+        btn.innerHTML = isPlaying
+          ? `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>`
+          : `<svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+      }
+
+      const elapsed = progressMap[wishId] || 0;
+      const pct = wish.durationSec > 0 ? Math.min(100, (elapsed / wish.durationSec) * 100) : 0;
+      if (fill) fill.style.width = `${pct}%`;
+      if (currentEl) currentEl.textContent = formatTime(elapsed);
+      if (totalEl) totalEl.textContent = formatTime(wish.durationSec);
+    }
+
+    function pauseCurrentWish() {
+      if (!activeWishId) return;
+      const prevId = activeWishId;
+      const prevAudio = audioMap[prevId];
+      if (prevAudio) prevAudio.pause();
+      activeWishId = null;
+      syncCardUI(prevId);
+    }
+
+    async function toggleWish(wishId) {
+      const wish = VOICE_WISHES.find((w) => w.id === wishId);
+      if (!wish) return;
+
+      const audio = getAudioElement(wish);
+      if (!audio) return;
+
+      if (activeWishId === wishId) {
+        pauseCurrentWish();
+        return;
+      }
+
+      if (activeWishId && activeWishId !== wishId) {
+        pauseCurrentWish();
+      }
+
+      if (audio.ended || (wish.durationSec && audio.currentTime >= wish.durationSec - 0.05)) {
+        audio.currentTime = 0;
+      }
+
+      activeWishId = wishId;
+      syncCardUI(wishId);
+
+      try {
+        await audio.play();
+      } catch (err) {
+        console.error("Playback failed:", wish.audioSrc, err);
+        activeWishId = null;
+        syncCardUI(wishId);
+        showToast(`Unable to play ${wish.audioSrc}. Check the file format or tap again.`);
+      }
+    }
+
+    function seekWish(wishId, event) {
+      const wish = VOICE_WISHES.find((w) => w.id === wishId);
+      const track = document.getElementById(`track-${wishId}`);
+      if (!wish || !track || !wish.audioSrc) return;
+
+      const audio = getAudioElement(wish);
+      if (!audio) return;
+
+      const duration = Number.isFinite(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : wish.durationSec;
+      if (!duration) return;
+
+      const rect = track.getBoundingClientRect();
+      const clickX = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
+      const ratio = rect.width > 0 ? clickX / rect.width : 0;
+      const nextTime = ratio * duration;
+
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = nextTime;
+      }
+      progressMap[wishId] = nextTime;
+      syncCardUI(wishId);
+    }
+
+    function renderWishes() {
+      const container = document.getElementById("wishesContainer");
+      container.innerHTML = VOICE_WISHES.map((wish) => {
+        const bars = Array.from({ length: 12 })
+          .map((_, idx) => {
+            const delay = (idx * 0.09).toFixed(2);
+            const dur = (0.55 + (idx % 4) * 0.16).toFixed(2);
+            return `<span class="eq-bar" style="animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+          })
+          .join("");
+
+        return `
+          <article id="card-${wish.id}" class="wish-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-semibold text-pink-100 leading-snug">
+                  ${wish.sender}
+                </h2>
+                <p class="text-xs sm:text-sm text-pink-100/75 mt-0.5">
+                  ${wish.subtitle}
+                </p>
+              </div>
+              <div class="flex items-end gap-1 h-7 shrink-0" aria-hidden="true">
+                ${bars}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4">
+              <button
+                id="btn-${wish.id}"
+                type="button"
+                aria-label="Play ${wish.sender}"
+                class="btn-gradient w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0 focus:outline-none focus:ring-2 focus:ring-pink-300"
+              >
+                <svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </button>
+
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div
+                  id="track-${wish.id}"
+                  class="progress-track"
+                  role="progressbar"
+                  aria-label="${wish.sender} playback progress"
+                >
+                  <div id="fill-${wish.id}" class="progress-fill"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-medium text-pink-100/70 tabular-nums">
+                  <span id="time-${wish.id}">0:00</span>
+                  <span id="total-${wish.id}">${formatTime(wish.durationSec)}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      VOICE_WISHES.forEach((wish) => {
+        const btn = document.getElementById(`btn-${wish.id}`);
+        const track = document.getElementById(`track-${wish.id}`);
+        if (btn) btn.addEventListener("click", () => toggleWish(wish.id));
+        if (track) track.addEventListener("click", (e) => seekWish(wish.id, e));
+      });
+    }
+
+    function initFloatingBackground() {
+      const bg = document.getElementById("floatingBg");
+      const symbols = ["💖", "✨", "💗", "🌟", "💜", "💕"];
+      const count = 18;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "particle";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.fontSize = `${14 + Math.random() * 16}px`;
+        el.style.animationDuration = `${11 + Math.random() * 12}s`;
+        el.style.animationDelay = `${Math.random() * 10}s`;
+        bg.appendChild(el);
+      }
+    }
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      pauseCurrentWish();
+    });
+
+    document.getElementById("continueBtn").addEventListener("click", () => {
+      pauseCurrentWish();
+    });
+
+    (async () => {
+      initFloatingBackground();
+      renderWishes();
+
+      if (typeof syncRealTime === "function" && typeof TARGET_DATE_MS === "number") {
+        const realNow = await syncRealTime();
+        if (realNow < TARGET_DATE_MS) {
+          window.location.replace("countdown.html");
+          return;
+        }
+      }
+      document.body.classList.remove("locked");
+    })();
+  </script>
+</body>
+</html>

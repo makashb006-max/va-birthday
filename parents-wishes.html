@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From Family • Varsha's 20th</title>
+  <script>
+    const unlockDate = new Date("2027-01-01T00:00:00+05:30").getTime();
+    if (Date.now() < unlockDate) {
+      window.location.replace("countdown.html");
+    }
+  </script>
+  <script src="time.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 94, 153, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.28), transparent 50%),
+        linear-gradient(135deg, #160c24 0%, #2d1447 55%, #5b1d52 100%);
+      color: #fff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.locked {
+      visibility: hidden;
+    }
+
+    /* Full-page scattered photo scraps lying across the floor */
+    .floor-photos {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #12091f;
+    }
+
+    .floor-photos::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 94, 153, 0.22), transparent 48%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.24), transparent 52%),
+        radial-gradient(circle at 50% 45%, rgba(22, 12, 36, 0.28) 0%, rgba(18, 9, 31, 0.62) 90%);
+    }
+
+    .scrap {
+      position: absolute;
+      width: clamp(135px, 22vw, 230px);
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      opacity: 0.68;
+      filter: grayscale(0.14) contrast(1.05) brightness(1.08);
+      border-radius: 6px 14px 4px 12px;
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.72),
+        inset 18px -14px 28px rgba(0, 0, 0, 0.32),
+        inset -12px 16px 22px rgba(255, 255, 255, 0.14);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .scrap-1 { top: 4%; left: 2%; transform: rotate(-14deg) skewX(3deg); }
+    .scrap-2 { top: 10%; right: 4%; transform: rotate(19deg) skewY(-2deg); }
+    .scrap-3 { top: 34%; left: 28%; transform: rotate(-7deg) skewX(-2deg); }
+    .scrap-4 { top: 46%; right: 24%; transform: rotate(13deg) skewY(2deg); }
+    .scrap-5 { bottom: 8%; left: 8%; transform: rotate(11deg) skewX(-3deg); }
+    .scrap-6 { bottom: 5%; right: 6%; transform: rotate(-20deg) skewY(2deg); }
+    .scrap-7 { top: 64%; left: 3%; transform: rotate(-9deg) skewX(2deg); }
+    .scrap-8 { top: 24%; right: 16%; transform: rotate(8deg) skewY(-3deg); }
+
+    @media (max-width: 640px) {
+      .scrap {
+        opacity: 0.52;
+        filter: grayscale(0.18) contrast(1.04) brightness(1.02);
+        width: clamp(110px, 34vw, 165px);
+      }
+      .scrap-3 { left: 16%; top: 30%; }
+      .scrap-4 { right: 14%; top: 52%; }
+      .scrap-7 { left: 4%; top: 70%; }
+      .scrap-8 { right: 6%; top: 28%; }
+    }
+
+    /* Floating sparkles matching main.html */
+    .note-sparkles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .note-sparkle {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: noteFloat linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 175, 220, 0.7));
+    }
+
+    @keyframes noteFloat {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.75) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.65; }
+      100% {
+        transform: translateY(-115vh) translateX(28px) scale(1.2) rotate(22deg);
+        opacity: 0;
+      }
+    }
+
+    #popper-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+    }
+
+    .glass-panel {
+      position: relative;
+      overflow: hidden;
+      width: min(640px, 94vw);
+      padding: clamp(26px, 5vw, 48px);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .glass-panel::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      padding: 2px;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 110, 175, 0.8),
+        rgba(255, 214, 130, 0.7),
+        rgba(175, 120, 255, 0.85),
+        rgba(255, 110, 175, 0.8)
+      );
+      background-size: 300% 300%;
+      animation: borderFlow 6s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .header-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .note-shimmer-title {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff 0%, #ffd1e8 35%, #ffe699 50%, #f3c4ff 75%, #fff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleShimmer 4.5s linear infinite;
+    }
+
+    @keyframes titleShimmer {
+      to { background-position: 220% center; }
+    }
+
+    .note {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 1rem;
+      color: rgba(255, 240, 248, 0.88);
+    }
+
+    #list {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(15, 7, 28, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .label {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #ffe8f3;
+    }
+
+    audio {
+      width: 100%;
+      border-radius: 999px;
+    }
+
+    .status {
+      font-size: 0.84rem;
+      color: rgba(255, 225, 240, 0.8);
+      min-height: 1.1em;
+    }
+
+    /* Final closing note card */
+    .closing-note {
+      position: relative;
+      z-index: 1;
+      margin-top: 6px;
+      padding: 22px 22px;
+      border-radius: 20px;
+      background: rgba(22, 12, 36, 0.62);
+      border: 1px solid rgba(255, 209, 232, 0.24);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .closing-title {
+      margin: 0;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffe699;
+    }
+
+    .closing-text {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.75;
+      color: rgba(255, 242, 248, 0.94);
+    }
+
+    .closing-signoff {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: rgba(255, 214, 236, 0.78);
+    }
+
+    nav {
+      position: relative;
+      z-index: 1;
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.92rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 110, 175, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .note-stagger {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    body.unlocked-ready .note-stagger {
+      animation: staggerUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    body.unlocked-ready .note-stagger:nth-child(2) { animation-delay: 0.16s; }
+    body.unlocked-ready .note-stagger:nth-child(3) { animation-delay: 0.32s; }
+    body.unlocked-ready .note-stagger:nth-child(4) { animation-delay: 0.48s; }
+    body.unlocked-ready .note-stagger:nth-child(5) { animation-delay: 0.64s; }
+
+    @keyframes staggerUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="floor-photos" aria-hidden="true">
+    <img class="scrap scrap-1" src="photo1.jpeg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-2" src="photo9.jpg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-3" src="photo3.jpeg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-4" src="phot23.jpeg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-5" src="WhatsApp Image 2026-12-27 at 10.05.38 AM (1).jpeg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-6" src="WhatsApp Image 2026-12-27 at 10.05.41 AM.jpeg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-7" src="photo5.jpeg" alt="" loading="lazy" draggable="false" />
+    <img class="scrap scrap-8" src="WhatsApp Image 2026-12-27 at 10.05.41 AM (2).jpeg" alt="" loading="lazy" draggable="false" />
+  </div>
+
+  <div class="note-sparkles" id="noteSparkles" aria-hidden="true"></div>
+  <canvas id="popper-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-wrap">
+    <div class="glass-panel">
+      <div class="header-row note-stagger">
+        <h1 class="note-shimmer-title">From Family 💐</h1>
+      </div>
+      <p class="note note-stagger">The voices that mean the most, saved for your 20th.</p>
+
+      <section id="list" class="note-stagger"></section>
+
+      <!-- Replace the text below with your own final note -->
+      <section class="closing-note note-stagger" aria-label="Closing note">
+        <h2 class="closing-title">One Last Note</h2>
+        <p class="closing-text">
+         Parents are the greatest gift we have in our lives. Whatever you have, use it to bring a smile to your parents' faces, because parents always want only one thing: for their children to succeed. They are the only people who truly believe in what you are doing; in difficult times, they will never abandon you. So never break their trust. They hold on to the hope that their son or daughter will achieve something great one day, so never betray that faith. Sometimes parents act as though they don't know anything, and that can make us angry. Yes, when it comes to today's technology, they might really not know much, but when it comes to the technology or ways of earlier times, they are experts. So listen carefully to what they say; it will definitely help you one day. I don't know if they've told you this, but my mother always used to say, "Respect your family and keep the bond strong." Parents are an inseparable part of our family too.
+So, make sure you always keep your parents smiling.
+I'll tell you one thing: when your first job salary comes in, don't spend it just on yourself or waste it on parties. Instead, use that first salary to give your parents a surprise gift or buy them the things they want—because they truly deserve it.
+<p>One more thing: thank Nishma for helping get voice messages from your parents to make your birthday special. And also thank Pranith and Subramanya for making your day unforgettable.</p>
+
+<p>And yes, don't forget to bring biryani...!</p>
+<P>"I think you know this better than I do—that's why I call you PARABBU!"</P>
+I'm telling something wrong, sorry..
+<p>Enjoy your day, BIRTHDAY GIRL! 🎉</p>
+        </p>
+      </section>
+
+      <nav class="note-stagger">
+        <a href="main.html" class="nav-link">← Back to Final Note</a>
+        <a href="voice-wishes.html" class="nav-link">Voice Wishes</a>
+      </nav>
+    </div>
+  </main>
+
+  <script>
+    const PARENTS_WISHES = [
+      {
+        id: "mother",
+        label: "Mother",
+        audioSrc: "amma.ogg"
+      },
+      {
+        id: "father",
+        label: "Father",
+        audioSrc: "appa.ogg"
+      },
+      {
+        id: "brother",
+        label: "Brother",
+        audioSrc: "anna.ogg"
+      }
+    ];
+
+    const listEl = document.getElementById("list");
+    const audios = [];
+
+    PARENTS_WISHES.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = item.label;
+
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.controlsList = "nodownload";
+
+      const status = document.createElement("div");
+      status.className = "status";
+
+      if (!item.audioSrc) {
+        status.textContent = "Audio file not set yet.";
+      } else {
+        audio.src = encodeURI(item.audioSrc);
+        audio.addEventListener("play", () => {
+          audios.forEach((other) => {
+            if (other !== audio) other.pause();
+          });
+          status.textContent = "Playing";
+        });
+        audio.addEventListener("pause", () => {
+          if (!audio.ended) status.textContent = "Paused";
+        });
+        audio.addEventListener("ended", () => {
+          status.textContent = "Finished";
+        });
+        audio.addEventListener("error", () => {
+          const code = audio.error ? audio.error.code : 0;
+          status.textContent = `Could not load ${item.audioSrc} (error ${code}).`;
+        });
+      }
+
+      audios.push(audio);
+      card.append(label, audio, status);
+      listEl.appendChild(card);
+    });
+
+    // Floating sparkles matching main.html
+    (function initNoteSparkles() {
+      const container = document.getElementById("noteSparkles");
+      if (!container || container.childElementCount > 0) return;
+      const glyphs = ["✨", "💖", "🌸", "⭐", "💫", "🥂"];
+
+      for (let i = 0; i < 20; i++) {
+        const s = document.createElement("span");
+        s.className = "note-sparkle";
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.fontSize = `${14 + Math.random() * 18}px`;
+        s.style.animationDuration = `${8 + Math.random() * 8}s`;
+        s.style.animationDelay = `${Math.random() * 6}s`;
+        container.appendChild(s);
+      }
+    })();
+
+    // Silent party popper confetti burst (auto-repeating)
+    const canvas = document.getElementById("popper-canvas");
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    const particles = [];
+    let animId = null;
+    let popLoopTimer = null;
+    const colors = ["#ff7eb6", "#ffd166", "#a78bfa", "#6ee7b7", "#ffffff"];
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function burstPartyPopper() {
+      if (!ctx || !canvas || document.hidden) return;
+      resizeCanvas();
+      const origins = [
+        { x: canvas.width * 0.2, y: canvas.height * 0.85, angle: -Math.PI * 0.35 },
+        { x: canvas.width * 0.8, y: canvas.height * 0.85, angle: -Math.PI * 0.65 }
+      ];
+
+      origins.forEach((o) => {
+        for (let i = 0; i < 36; i++) {
+          const spread = (Math.random() - 0.5) * 0.85;
+          const speed = 5 + Math.random() * 8.5;
+          const theta = o.angle + spread;
+          particles.push({
+            x: o.x,
+            y: o.y,
+            vx: Math.cos(theta) * speed,
+            vy: Math.sin(theta) * speed,
+            size: 5 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            alpha: 1,
+            gravity: 0.22
+          });
+        }
+      });
+
+      if (!animId) tickPopper();
+    }
+
+    function startAutoPopLoop() {
+      stopAutoPopLoop();
+      burstPartyPopper();
+      popLoopTimer = setInterval(burstPartyPopper, 4500);
+    }
+
+    function stopAutoPopLoop() {
+      clearInterval(popLoopTimer);
+      popLoopTimer = null;
+    }
+
+    function tickPopper() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        p.alpha -= 0.012;
+
+        if (p.alpha <= 0 || p.y > canvas.height + 40) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(tickPopper);
+      } else {
+        animId = null;
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAutoPopLoop();
+      } else if (!document.body.classList.contains("locked")) {
+        startAutoPopLoop();
+      }
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest(".scrap, .floor-photos")) {
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      stopAutoPopLoop();
+      audios.forEach((a) => a.pause());
+    });
+
+    (async () => {
+      if (typeof syncRealTime === "function" && typeof TARGET_DATE_MS === "number") {
+        const realNow = await syncRealTime();
+        if (realNow < TARGET_DATE_MS) {
+          window.location.replace("countdown.html");
+          return;
+        }
+      }
+      document.body.classList.remove("locked");
+      document.body.classList.add("unlocked-ready");
+      setTimeout(startAutoPopLoop, 220);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 20th Birthday, Varsha! 🎂</title>
+  <script>
+    const unlockDate = new Date("2027-01-01T00:00:00+05:30").getTime();
+    if (Date.now() < unlockDate) {
+      window.location.replace("countdown.html");
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Full-screen cake animation overlay */
+    .cake-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 40%, #3a1c54 0%, #160c24 100%);
+      transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s ease;
+    }
+
+    .cake-intro-overlay.is-hidden {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cake-intro-card {
+      position: relative;
+      width: min(460px, 90vw);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 110, 175, 0.25);
+      animation: cakePopIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      cursor: pointer;
+    }
+
+    .cake-intro-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    .cake-intro-card img {
+      display: block;
+      width: 100%;
+      max-height: 70vh;
+      height: auto;
+      object-fit: contain;
+      object-position: center;
+      background: rgba(15, 7, 28, 0.45);
+    }
+
+    .cake-intro-hint {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      color: rgba(255, 225, 240, 0.85);
+      letter-spacing: 0.03em;
+      animation: pulseHint 1.6s ease-in-out infinite;
+    }
+
+    @keyframes cakePopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.84) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* Main slideshow content */
+    .reveal-content {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.85s ease 0.2s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    body.revealed .reveal-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.finale-active .reveal-content {
+      display: none;
+    }
+
+    .balloons-stage-bar {
+      position: relative;
+      min-height: 56px;
+      margin-bottom: 8px;
+    }
+
+    /* Deter casual saving, dragging, and mobile long-press menus */
+    .slideshow-container img,
+    .slideshow-container video,
+    .cake-intro-card img {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      -user-drag: none;
+    }
+
+    .media-lock-wrap {
+      position: relative;
+    }
+
+    .media-lock-wrap.photo-lock::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    .media-lock-wrap.video-lock video {
+      position: relative;
+      z-index: 1;
+    }
+
+    .video-sound-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 7, 28, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Full-page final birthday note */
+    .fullpage-note {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 48px 24px;
+      background: radial-gradient(circle at 20% 20%, rgba(255, 94, 153, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.28), transparent 50%),
+        linear-gradient(135deg, #160c24 0%, #2d1447 55%, #5b1d52 100%);
+      color: #fff;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    body.finale-active .fullpage-note {
+      display: flex;
+      animation: noteFadeIn 0.9s ease forwards;
+    }
+
+    .fullpage-note-inner {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      margin: auto;
+      width: min(760px, 94vw);
+      padding: clamp(28px, 6vw, 60px);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .fullpage-note-inner h2 {
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      margin-bottom: 20px;
+    }
+
+    .fullpage-note-inner p {
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      line-height: 1.8;
+      color: rgba(255, 240, 248, 0.95);
+      margin-bottom: 24px;
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .finale-actions .parents-cta-btn {
+      flex: 0 0 100%;
+      max-width: 340px;
+      margin: 0 auto 4px;
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #160c24;
+      background: linear-gradient(135deg, #ffe699 0%, #ff9ec4 55%, #f3c4ff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 30px rgba(255, 140, 195, 0.45), 0 0 24px rgba(255, 230, 153, 0.35);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .finale-actions .parents-cta-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 36px rgba(255, 140, 195, 0.65), 0 0 32px rgba(255, 230, 153, 0.5);
+    }
+
+    @keyframes noteFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Special effects for the full-page final note */
+    .note-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .note-sparkle {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: noteFloat linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 175, 220, 0.7));
+    }
+
+    @keyframes noteFloat {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.75) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.65; }
+      100% {
+        transform: translateY(-115vh) translateX(28px) scale(1.2) rotate(22deg);
+        opacity: 0;
+      }
+    }
+
+    .fullpage-note-inner::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      padding: 2px;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 110, 175, 0.8),
+        rgba(255, 214, 130, 0.7),
+        rgba(175, 120, 255, 0.85),
+        rgba(255, 110, 175, 0.8)
+      );
+      background-size: 300% 300%;
+      animation: borderFlow 6s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .note-shimmer-title {
+      background: linear-gradient(90deg, #fff 0%, #ffd1e8 35%, #ffe699 50%, #f3c4ff 75%, #fff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleShimmer 4.5s linear infinite;
+    }
+
+    @keyframes titleShimmer {
+      to { background-position: 220% center; }
+    }
+
+    .note-stagger {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    body.finale-active .note-stagger {
+      animation: staggerUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    body.finale-active .note-stagger:nth-child(2) { animation-delay: 0.18s; }
+    body.finale-active .note-stagger:nth-child(3) { animation-delay: 0.36s; }
+    body.finale-active .note-stagger:nth-child(4) { animation-delay: 0.54s; }
+
+    @keyframes staggerUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="main-body">
+  <!-- Ambient Lo-Fi Background Song: Tera Yaar Hoon Main (Lo-Fi) -->
+  <audio id="bgMusic" src="[instrumental]_Flute_Version_-_Tujh_Mein_Rab_Dikhta_Hai_-_Rab_Ne_Bana_Di_Jodi_(Aykronix_Release).mp3" loop preload="metadata"></audio>
+
+  <!-- Initial cake-only intro overlay -->
+  <div class="cake-intro-overlay" id="cakeIntroOverlay" aria-label="20th birthday cake animation">
+    <div class="cake-intro-card" id="cakeIntroCard" title="Tap to continue">
+      <img
+        src="Gemini_Generated_Image_8ea1a8fe2fb3aafc.png"
+        alt="20th birthday cake for Varsha"
+        draggable="false"
+      />
+    </div>
+    <p class="cake-intro-hint" id="cakeIntroHint">Tap the cake to unlock your 20th birthday surprise ✨</p>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main slideshow view -->
+  <div class="reveal-content" id="slideshowView">
+    <header class="hero">
+      <h1>Happy 20th Birthday, Varsha! 🎂✨</h1>
+      <p class="hero-date">Welcome to your 20s • 01-01-2027</p>
+    </header>
+
+    <div class="balloons-stage-bar" aria-hidden="true">
+      <div class="balloons-layer" id="balloons-layer"></div>
+    </div>
+
+    <main class="slideshow-section">
+      <div class="slideshow-container">
+        <div class="slide fade">
+          <img src="photo1.jpeg" alt="Varsha memory 1" draggable="false" />
+          <p class="caption">Wishing you endless smiles and peaceful journeys! ✨</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="photo9.jpg" alt="Varsha memory 2" draggable="false" />
+          <p class="caption">Every moment with you is a favorite memory 💖</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="photo3.jpeg" alt="Varsha memory 3" draggable="false" />
+          <p class="caption">Sunlit days, easy laughs, and the best company 🌷</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.38 AM (1).jpeg" alt="Deep in Thought" draggable="false" />
+          <p class="caption">Deep in Thought — plotting your next big move 🧠</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.38 AM (2).jpeg" alt="Drill Winner Pride" draggable="false" />
+          <p class="caption">Drill Winner Pride — discipline, grace, and pure champion energy 🏅</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.38 AM (3).jpeg" alt="Mid-Call Focus" draggable="false" />
+          <p class="caption">Mid-Call Focus — serious face, unbreakable loyalty 📱</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.38 AM.jpeg" alt="Upside-Down Candid" draggable="false" />
+          <p class="caption">Upside-Down Candid — turning every angle into a story 🙃</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.39 AM (1).jpeg" alt="Classroom Chaos & Lights" draggable="false" />
+          <p class="caption">Classroom Chaos & Lights — surviving lectures in style 💡</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.39 AM (2).jpeg" alt="Signature Side-Eye" draggable="false" />
+          <p class="caption">Signature Side-Eye — no words needed, we already know 😒✨</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.39 AM.jpeg" alt="Camp Nap Mode" draggable="false" />
+          <p class="caption">Camp Nap Mode — recharging after conquering the day 😴🎧</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.40 AM (1).jpeg" alt="Serious Drama Queen" draggable="false" />
+          <p class="caption">Serious Drama Queen — main-character energy on full blast 👑</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.40 AM (2).jpeg" alt="Floor-Time Study Session" draggable="false" />
+          <p class="caption">Floor-Time Study Session — books open, focus half-loaded 📖</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.40 AM (3).jpeg" alt="Varsha memory 13" draggable="false" />
+          <p class="caption">Quiet pauses between the loudest inside jokes 🌙</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.40 AM.jpeg" alt="Varsha memory 14" draggable="false" />
+          <p class="caption">Always showing up with honesty and heart 🫶</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.41 AM.jpeg" alt="Varsha memory 15" draggable="false" />
+          <p class="caption">A snapshot of warmth you bring into every room ☀️🌸</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.41 AM (2).jpeg" alt="Varsha memory 16" draggable="false" />
+          <p class="caption">Grateful for every chapter we’ve written so far 📖💖</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="WhatsApp Image 2026-12-27 at 10.05.41 AM12.jpeg" alt="Saturday Smiles with the Crew" draggable="false" />
+          <p class="caption">Saturday Smiles with the Crew — weekends done right 🎉</p>
+        </div>
+
+        <div class="slide fade">
+          <img src="phot23.jpeg" alt="Varsha memory 18" draggable="false" />
+          <p class="caption">Here’s to keeping that exact spark alive all through 2027 ✨</p>
+        </div>
+
+        <div class="slide fade">
+          <video src="video_1.mp4" autoplay muted playsinline controls controlsList="nodownload noplaybackrate" disablePictureInPicture></video>
+          <p class="caption">Memories in motion — every frame still makes us grin 🎬</p>
+        </div>
+
+        <div class="slide fade">
+          <video src="video_2.mp4" autoplay muted playsinline controls controlsList="nodownload noplaybackrate" disablePictureInPicture></video>
+          <p class="caption">Here’s to more laughter, late talks, and fun 🎉</p>
+        </div>
+
+        <div class="slide fade">
+          <video src="video_3.mp4" autoplay muted playsinline controls controlsList="nodownload noplaybackrate" disablePictureInPicture></video>
+          <p class="caption">Unforgettable times that deserved a front-row seat 🌟</p>
+        </div>
+
+        <div class="slide fade">
+          <video src="video_5.mp4" autoplay muted playsinline controls controlsList="nodownload noplaybackrate" disablePictureInPicture></video>
+          <p class="caption">Unforgettable places — better because you were there ✨</p>
+        </div>
+
+        <div class="slide fade">
+          <video src="video_4.mp4" autoplay muted playsinline controls controlsList="nodownload noplaybackrate" disablePictureInPicture></video>
+          <p class="caption">Happy 20th Birthday, Varsha — welcome to your twenties! Now make a wish! 🥳</p>
+        </div>
+
+        <button class="prev" onclick="changeSlide(-1)" aria-label="Previous">❮</button>
+        <button class="next" onclick="changeSlide(1)" aria-label="Next">❯</button>
+      </div>
+
+      <div class="dots-container" id="dots"></div>
+
+      <div class="controls-bar">
+        <button id="musicBtn" class="control-btn" type="button">🎵 Play Lo-Fi</button>
+        <button id="burstBtn" class="control-btn" type="button">🎉 Burst Confetti</button>
+        <button id="toggleAuto" class="control-btn">⏸ Pause Slideshow</button>
+        <button id="openNoteBtn" class="control-btn" type="button">💌 Read Final Note</button>
+        <a href="voice-wishes.html" class="control-btn back-btn">← Back</a>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full-page birthday note with special effects -->
+  <section class="fullpage-note" id="fullpageNote" aria-label="Final 20th birthday note">
+    <div class="note-sparkles" id="noteSparkles" aria-hidden="true"></div>
+
+    <div class="fullpage-note-inner">
+      <h2 class="note-shimmer-title note-stagger">Happy 20th Birthday, Varsha! 💐</h2>
+      <p class="note-stagger">
+        I don't know how to say this. I have always seen you as a sister. Whenever I felt down sometimes, you tried so hard to put a smile on my face. No one else has ever treated me like this until now. I feel so happy to say, "I am both your friend and your brother." I made a small effort from my side so that you stay happy, and that's why I prepared this. I hope you liked it. If you ever need anything, ask me without hesitation (except for the job of filling up water bottles!).
+We are here to help you. You know everything better than I do. Sometimes I feel like we have a 'Parabbu'. Either way, happy birthday once again! My 'Parabbu' has now completed 20 years. May all your dreams come true, and take good care of your family. I wish you a bright future.
+      </p>
+      <p class="note-stagger">
+        Congratulations because now you are officially out from teens 😁
+
+Happy 20th Birthday! Watching you grow from a teenager into the incredible adult you are today has been the greatest joy.🙂 May your twenties bring you endless confidence, happiness, and every success you’re chasing.
+      </p>
+      <div class="finale-actions note-stagger">
+        <a href="parents-wishes.html" id="parentsNoteLink" class="control-btn parents-cta-btn">BIG SURPRISE FOR YOU!!! →</a>
+        <button id="replayMemoriesBtn" class="control-btn" type="button">↻ Watch Memories Again</button>
+        <a href="voice-wishes.html" class="control-btn back-btn">← Back to Voice Wishes</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      const overlay = document.getElementById("cakeIntroOverlay");
+      const introCard = document.getElementById("cakeIntroCard");
+      const introHint = document.getElementById("cakeIntroHint");
+      const openNoteBtn = document.getElementById("openNoteBtn");
+      const replayBtn = document.getElementById("replayMemoriesBtn");
+      const parentsNoteLink = document.getElementById("parentsNoteLink");
+      const bgMusic = document.getElementById("bgMusic");
+      const musicBtn = document.getElementById("musicBtn");
+
+      const AMBIENT_VOL = 0.28; // warm room-filling lo-fi level
+      const DUCKED_VOL = 0.06;  // lowered automatically when a video is unmuted
+      let musicWanted = false;
+      let volFadeTimer = null;
+
+      let phase = "intro"; // "intro" | "slides" | "finale_note"
+      let phaseTimer = null;
+      let seenSlides = new Set([0]);
+      let finaleTriggered = false;
+      let lastActiveIdx = -1;
+
+      const slides = document.querySelectorAll(".slideshow-container .slide");
+      const totalSlides = slides.length;
+
+      function fadeMusicTo(targetVol) {
+        if (!bgMusic) return;
+        clearInterval(volFadeTimer);
+        volFadeTimer = setInterval(() => {
+          const diff = targetVol - bgMusic.volume;
+          if (Math.abs(diff) < 0.015) {
+            bgMusic.volume = targetVol;
+            clearInterval(volFadeTimer);
+            return;
+          }
+          bgMusic.volume = Math.max(0, Math.min(1, bgMusic.volume + diff * 0.18));
+        }, 60);
+      }
+
+      function updateMusicButton() {
+        if (!musicBtn || !bgMusic) return;
+        musicBtn.textContent = bgMusic.paused ? "🎵 Play Lo-Fi" : "🔇 Pause Lo-Fi";
+      }
+
+      function startBgMusic() {
+        if (!bgMusic) return;
+        musicWanted = true;
+        bgMusic.volume = 0.02;
+        bgMusic
+          .play()
+          .then(() => {
+            fadeMusicTo(hasUnmutedActiveVideo() ? DUCKED_VOL : AMBIENT_VOL);
+            updateMusicButton();
+          })
+          .catch(() => {
+            updateMusicButton();
+          });
+      }
+
+      function stopBgMusic() {
+        musicWanted = false;
+        clearInterval(volFadeTimer);
+        if (bgMusic) {
+          bgMusic.pause();
+          updateMusicButton();
+        }
+      }
+
+      function hasUnmutedActiveVideo() {
+        return Array.from(document.querySelectorAll("video")).some(
+          (v) => !v.paused && !v.muted && !v.ended
+        );
+      }
+
+      function syncMusicDucking() {
+        if (!bgMusic || bgMusic.paused || !musicWanted) return;
+        fadeMusicTo(hasUnmutedActiveVideo() ? DUCKED_VOL : AMBIENT_VOL);
+      }
+
+      if (musicBtn && bgMusic) {
+        musicBtn.addEventListener("click", (e) => {
+          e.stopImmediatePropagation();
+          if (bgMusic.paused) {
+            startBgMusic();
+          } else {
+            stopBgMusic();
+          }
+        }, true);
+      }
+
+      // Wrap media slides so photos get long-press/drag shields while videos stay clickable
+      slides.forEach((slide) => {
+        const img = slide.querySelector(":scope > img");
+        const video = slide.querySelector(":scope > video");
+        if (img && !img.parentElement.classList.contains("media-lock-wrap")) {
+          const wrap = document.createElement("div");
+          wrap.className = "media-lock-wrap photo-lock";
+          img.replaceWith(wrap);
+          wrap.appendChild(img);
+        }
+        if (video && !video.parentElement.classList.contains("media-lock-wrap")) {
+          const wrap = document.createElement("div");
+          wrap.className = "media-lock-wrap video-lock";
+          video.replaceWith(wrap);
+          wrap.appendChild(video);
+
+          video.autoplay = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.setAttribute("controlsList", "nodownload noplaybackrate");
+          video.disablePictureInPicture = true;
+
+          const soundBtn = document.createElement("button");
+          soundBtn.type = "button";
+          soundBtn.className = "video-sound-badge";
+          soundBtn.textContent = "🔇 Tap for Sound";
+          soundBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            video.muted = !video.muted;
+            soundBtn.textContent = video.muted ? "🔇 Tap for Sound" : "🔊 Sound On";
+            video.play().catch(() => {});
+            syncMusicDucking();
+          });
+
+          video.addEventListener("volumechange", () => {
+            soundBtn.textContent = video.muted ? "🔇 Tap for Sound" : "🔊 Sound On";
+            syncMusicDucking();
+          });
+          video.addEventListener("play", syncMusicDucking);
+          video.addEventListener("pause", syncMusicDucking);
+          video.addEventListener("ended", syncMusicDucking);
+
+          wrap.appendChild(soundBtn);
+        }
+      });
+
+      // Block right-click / context menu and drag-out on media (and intro cake)
+      document.addEventListener(
+        "contextmenu",
+        (e) => {
+          if (e.target.closest("img, video, .media-lock-wrap, .cake-intro-card")) {
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+
+      document.addEventListener("dragstart", (e) => {
+        if (e.target.closest("img, video, .media-lock-wrap, .cake-intro-card")) {
+          e.preventDefault();
+        }
+      });
+
+      // Block common save / inspect shortcuts
+      document.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        if (
+          ((e.ctrlKey || e.metaKey) && (key === "s" || key === "u")) ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === "i" || key === "j" || key === "c")) ||
+          e.key === "F12"
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      function initNoteSparkles() {
+        const container = document.getElementById("noteSparkles");
+        if (!container || container.childElementCount > 0) return;
+        const glyphs = ["✨", "💖", "🌸", "⭐", "💫", "🥂"];
+
+        for (let i = 0; i < 20; i++) {
+          const s = document.createElement("span");
+          s.className = "note-sparkle";
+          s.textContent = glyphs[i % glyphs.length];
+          s.style.left = `${Math.random() * 100}%`;
+          s.style.fontSize = `${14 + Math.random() * 18}px`;
+          s.style.animationDuration = `${8 + Math.random() * 8}s`;
+          s.style.animationDelay = `${Math.random() * 6}s`;
+          container.appendChild(s);
+        }
+      }
+
+      function triggerConfetti() {
+        const burstBtn = document.getElementById("burstBtn");
+        if (burstBtn) burstBtn.click();
+      }
+
+      function pauseAllVideos() {
+        document.querySelectorAll("video").forEach((v) => v.pause());
+        syncMusicDucking();
+      }
+
+      function syncVideoAutoplay(activeIdx) {
+        slides.forEach((slide, idx) => {
+          const video = slide.querySelector("video");
+          if (!video) return;
+          if (idx === activeIdx && phase === "slides") {
+            if (idx !== lastActiveIdx) {
+              video.currentTime = 0;
+            }
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+        syncMusicDucking();
+      }
+
+      function hideOverlay() {
+        clearTimeout(phaseTimer);
+        overlay.classList.add("is-hidden");
+      }
+
+      function showOverlay(hintText, durationMs, onComplete) {
+        clearTimeout(phaseTimer);
+        introHint.textContent = hintText;
+        overlay.classList.remove("is-hidden");
+        triggerConfetti();
+
+        phaseTimer = setTimeout(() => {
+          hideOverlay();
+          onComplete();
+        }, durationMs);
+      }
+
+      function startSlideshowPhase() {
+        phase = "slides";
+        document.body.classList.remove("finale-active");
+        document.body.classList.add("revealed");
+        checkSlideCompletion();
+      }
+
+      function showFinalNote() {
+        if (finaleTriggered && phase === "finale_note") return;
+        finaleTriggered = true;
+        phase = "finale_note";
+        pauseAllVideos();
+        hideOverlay();
+        document.body.classList.add("finale-active");
+        if (musicWanted) fadeMusicTo(AMBIENT_VOL);
+        triggerConfetti();
+        setTimeout(triggerConfetti, 450);
+      }
+
+      initNoteSparkles();
+      showOverlay("Tap the cake to unlock your 20th birthday surprise ✨", 2400, startSlideshowPhase);
+
+      function handleOverlayTap() {
+        startBgMusic();
+        if (phase === "intro") {
+          hideOverlay();
+          startSlideshowPhase();
+        }
+      }
+
+      introCard.addEventListener("click", handleOverlayTap);
+      overlay.addEventListener("click", handleOverlayTap);
+
+      function checkSlideCompletion() {
+        if (phase !== "slides" || totalSlides === 0) return;
+
+        let activeIdx = -1;
+        slides.forEach((slide, idx) => {
+          const style = window.getComputedStyle(slide);
+          if (
+            slide.classList.contains("active") ||
+            (style.display !== "none" && parseFloat(style.opacity) > 0.2)
+          ) {
+            activeIdx = idx;
+          }
+        });
+
+        if (activeIdx >= 0) {
+          syncVideoAutoplay(activeIdx);
+          lastActiveIdx = activeIdx;
+          seenSlides.add(activeIdx);
+        }
+      }
+
+      slides.forEach((slide, idx) => {
+        const video = slide.querySelector("video");
+        if (video && idx === totalSlides - 1) {
+          video.addEventListener("ended", () => {
+            if (phase === "slides" && seenSlides.size >= totalSlides) {
+              setTimeout(showFinalNote, 600);
+            }
+          });
+        }
+      });
+
+      openNoteBtn.addEventListener("click", () => {
+        finaleTriggered = false;
+        showFinalNote();
+      });
+
+      if (parentsNoteLink) {
+        parentsNoteLink.addEventListener("click", () => {
+          pauseAllVideos();
+          stopBgMusic();
+        });
+      }
+
+      replayBtn.addEventListener("click", () => {
+        finaleTriggered = false;
+        lastActiveIdx = -1;
+        seenSlides = new Set([0]);
+        document.body.classList.remove("finale-active");
+        if (typeof currentSlide === "function") {
+          currentSlide(1);
+        } else if (typeof showSlides === "function") {
+          showSlides(1);
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        pauseAllVideos();
+        stopBgMusic();
+      });
+
+      setInterval(checkSlideCompletion, 500);
+    })();
+  </script>
+</body>
+</html>

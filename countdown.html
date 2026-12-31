@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countdown to Varsha's Birthday ⏳</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="countdown.css" />
+</head>
+<body class="cd-body">
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="cd-card">
+    <p class="date-badge">01 • 01 • 2027</p>
+    <h1>Counting Down to Varsha's Day 🎉</h1>
+    <p class="cd-subtitle" id="status-text">Get ready to celebrate something special!</p>
+
+    <div class="cd-grid" id="cd-grid">
+      <div class="cd-box"><span id="cd-days">00</span><small>Days</small></div>
+      <div class="cd-box"><span id="cd-hours">00</span><small>Hours</small></div>
+      <div class="cd-box"><span id="cd-minutes">00</span><small>Minutes</small></div>
+      <div class="cd-box"><span id="cd-seconds">00</span><small>Seconds</small></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Journey to 2027</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="cd-actions">
+      
+       <a href="javascript:void(0)" id="open-surprise-btn" class="start-btn locked-btn" aria-disabled="true">
+    🔒 Unlocks on 01-01-2027
+  </a>
+  <a href="index.html" class="control-btn">← Home</a>
+
+    </div>
+  </div>
+
+  <script src="countdown.js"></script>
+</body>
+</html>
