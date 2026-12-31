@@ -540,6 +540,7 @@ Happy 20th Birthday! Watching you grow from a teenager into the incredible adult
       let seenSlides = new Set([0]);
       let finaleTriggered = false;
       let lastActiveIdx = -1;
+      let cakeClicked = false;
 
       const slides = document.querySelectorAll(".slideshow-container .slide");
       const totalSlides = slides.length;
@@ -733,18 +734,6 @@ Happy 20th Birthday! Watching you grow from a teenager into the incredible adult
         overlay.classList.add("is-hidden");
       }
 
-      function showOverlay(hintText, durationMs, onComplete) {
-        clearTimeout(phaseTimer);
-        introHint.textContent = hintText;
-        overlay.classList.remove("is-hidden");
-        triggerConfetti();
-
-        phaseTimer = setTimeout(() => {
-          hideOverlay();
-          onComplete();
-        }, durationMs);
-      }
-
       function startSlideshowPhase() {
         phase = "slides";
         document.body.classList.remove("finale-active");
@@ -764,19 +753,23 @@ Happy 20th Birthday! Watching you grow from a teenager into the incredible adult
         setTimeout(triggerConfetti, 450);
       }
 
-      initNoteSparkles();
-      showOverlay("Tap the cake to unlock your 20th birthday surprise ✨", 2400, startSlideshowPhase);
+      function onCakeClick() {
+        if (cakeClicked) return;
+        cakeClicked = true;
 
-      function handleOverlayTap() {
+        clearTimeout(phaseTimer);
         startBgMusic();
-        if (phase === "intro") {
-          hideOverlay();
-          startSlideshowPhase();
-        }
+        hideOverlay();
+        startSlideshowPhase();
       }
 
-      introCard.addEventListener("click", handleOverlayTap);
-      overlay.addEventListener("click", handleOverlayTap);
+      initNoteSparkles();
+      introHint.textContent = "Tap the cake to unlock your 20th birthday surprise ✨";
+      overlay.classList.remove("is-hidden");
+      triggerConfetti();
+
+      introCard.addEventListener("click", onCakeClick);
+      overlay.addEventListener("click", onCakeClick);
 
       function checkSlideCompletion() {
         if (phase !== "slides" || totalSlides === 0) return;
